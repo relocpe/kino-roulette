@@ -1,7 +1,7 @@
 import { GENRES, SUBS, byId, GENRE_RU, isGenre, genreOk, A_SUB2G } from './chips.js?v=10';
 import { getPool, details, core, matchFull, matchLocal, poster, seedPosters, genreTape, reelPage, fitsMode, animeReady, isIndianTitle, yearLabel, countriesLabel } from './api.js?v=23';
 import { DURS, REGIONS, passesRegion } from './pick-filters.js?v=1';
-import { setGenre, phase, wow, plan, onReel, setMotion, glInfo, genreNow, ease, onRoute } from './fx.js?v=3';
+import { setGenre as fxGenre, phase, wow, plan, onReel, setMotion, glInfo, genreNow, ease, onRoute } from './fx.js?v=3';
 import { findTrailer, ytSearch } from './trailer.js?v=12';
 import * as V from './views.js?v=56';
 import { isLordSite, preferEmbeds, prepareEmbedUrl } from './player-bridge.js?v=13';
@@ -312,6 +312,8 @@ function say(msg, btn) {
   const b = $('#toastBtn'); b.hidden = !btn; if (btn) { b.textContent = btn[0]; b.onclick = () => { btn[1](); say(''); }; }
   t.hidden = !msg;
 }
+// шейдерные жанровые эффекты (360cea1) отключены — пользователь их отклонил
+const setGenre = () => fxGenre([]);
 // эффект — по первому выбранному жанру (его уточнение главное, жанр фоном)
 // играет один жанр — старший по приоритету среди выбранных; на остановке — среди жанров выпавшего тайтла
 // уточнение «Нуар» играет свой пресет; аниме-жанры — пресет аниме
@@ -513,29 +515,25 @@ addEventListener('resize', () => measure(), { passive: true });
 addEventListener('kr:beta', () => { if (document.body.dataset.route === 'roulette') measure(); });
 // лента-заполнитель — только из тайтлов текущего режима «Что» (аниме не мелькает в «Фильмах», и наоборот)
 const TAPE_N = innerWidth < 700 ? 72 : 112;
+// холостой барабан — кураторский пул известных тайтлов (IMDb ≥ 7, ≥ 50k голосов; аниме — топ AniList), 72 шт. вперемешку.
+// Фильтры пользователя действуют только на сам прокрут; от «Что» зависит лишь, фильмы это, сериалы или аниме.
+let idleAll = null;
+const idleList = () => (idleAll ||= fetch('data/idle.json?v=1').then((r) => r.json()).catch(() => []));
 async function seedsFor() {
-  const [s] = await Promise.all([seedPosters(), animeReady]);
-  const base = s.filter((t) => fitsMode(t, prefs.mode));
-  if (!prefs.sel.length && !catalogWanted) return base;
-  try { const g = await genreTape(pairs(), filters()); return g.length >= 12 ? g : g.length ? g.concat(base) : base; } catch { return base; }
+  const [idle, s] = await Promise.all([idleList(), seedPosters(), animeReady]);
+  const m = prefs.mode || 'all';
+  const fit = idle.filter((t) => (m === 'anime' ? t.id.startsWith('al') : !t.id.startsWith('al') && (m === 'movie' ? t.k === 'movie' : m === 'series' ? t.k !== 'movie' : true)));
+  if (fit.length >= 24) return fit.sort(() => Math.random() - 0.5).slice(0, 72);
+  return s.filter((t) => fitsMode(t, prefs.mode));
 }
 let catalogWanted = false;
 var tapeKey = '';
-const tapeKeyNow = () => JSON.stringify([prefs.mode, prefs.sel, prefs.sub, prefs.from, prefs.to, prefs.rating, prefs.known, prefs.region, prefs.dur, prefs.ruOnly]);
+const tapeKeyNow = () => JSON.stringify([prefs.mode]);
 function retape() { tapeKey = tapeKeyNow(); tapeReady = seedsFor().then((s) => { display = s; return buildTape(s, TAPE_N, true); }).catch(() => { tapeKey = ''; }); }
 var retapeTimer = 0;
 function scheduleRetape() { if (tapeKeyNow() === tapeKey) return; clearTimeout(retapeTimer); retapeTimer = setTimeout(() => { if (!spinning && tapeKeyNow() !== tapeKey) retape(); }, 250); }
 let tapeReady = (tapeKey = tapeKeyNow(), seedsFor()).then((s) => { display = s; return buildTape(s, TAPE_N); }).catch(() => {}).finally(() => { measure(); kickDrift(); });
 measure();
-// без жанров лента стартует со встроенной подборки, затем подменяется случайными фильмами и сериалами из всего каталога
-tapeReady.then(() => new Promise((r) => setTimeout(r, 1600))).then(async () => {
-  if (spinning || prefs.sel.length) return;
-  const extra = await reelPage(filters()).catch(() => []);
-  if (extra.length < 8 || spinning || prefs.sel.length) return;
-  display = extra;
-  return buildTape(extra, Math.min(40, extra.length), true);
-});
-
 // покой: лента шагает — карточка стоит ровно в рамке 2.6 с, затем переезд ровно на одну карточку за 0.9 с.
 // Только transform; пауза в фоне, при reduced-motion и во время крутки/результата.
 const HOLD = 2600, MOVE = 900, eMove = ease('cubic-bezier(.45,0,.55,1)');
@@ -544,16 +542,7 @@ const driftOn = () => !spinning && result.hidden && V.route.name === 'roulette' 
 function drift(now) {
   driftRaf = 0;
   if (!driftOn()) { endMove(); if (!spinning && P > 0) { pos = Math.round(pos / P) * P; paint(); } return; }
-  // без эффектов лента просто едет, а не стоит по 2.6 секунды
-  if (document.body.classList.contains('fx-still')) {
-    dMove = null; dHold = 0; $('#gate')?.classList.remove('mv');
-    const dt = Math.min(0.05, (now - driftLast) / 1000);
-    driftLast = now;
-    pos += P * 0.22 * dt;
-    paint();
-    driftRaf = requestAnimationFrame(drift);
-    return;
-  }
+  // покой всегда шаговый: карточка стоит ровно в рамке, переезд со снапом (рамка на переезде гаснет)
   if (dMove) {
     const u = Math.min(1, (now - dMove.t0) / MOVE); pos = dMove.from + P * eMove(u); paint();
     if (u < 1) { driftRaf = requestAnimationFrame(drift); return; }
@@ -608,7 +597,7 @@ async function spinRun(mine) {
   const cruise = (now) => {
     if (!cruising || mine !== spinGen) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    v = Math.min(vmax, v + vmax * dt * 2.5); pos += v * dt; onReel(v); draw(now); requestAnimationFrame(cruise);
+    v = Math.min(vmax, v + vmax * dt / 0.6); pos += v * dt; onReel(v); draw(now); requestAnimationFrame(cruise);
   };
   requestAnimationFrame(cruise);
   const t0 = performance.now();
@@ -627,7 +616,8 @@ async function spinRun(mine) {
   const win = ch.win;
   display = ch.pool.map((x) => x.t);
   // победитель декодируется до торможения; если не успел за 6 с (барабан всё это время крутится) — кадр покажет заглушку с названием, без подмены на ходу
-  await Promise.all([warm(reelSrc(win.t), 6000), preload(win.t, 600, 1500), new Promise((r) => setTimeout(r, Math.max(0, 650 - (performance.now() - t0))))]);
+  preload(win.t, 600, 1500); // большой постер для результата грузится, пока барабан тормозит
+  await Promise.all([warm(reelSrc(win.t), 6000), new Promise((r) => setTimeout(r, Math.max(0, 1100 - (performance.now() - t0))))]);
   const resetNote = ch.reset ? 'Подходящее кончилось, начинаю сначала. ' : '';
 
   cruising = false;
@@ -636,8 +626,11 @@ async function spinRun(mine) {
     T = Math.round(pos / P) + 1;
     items.set(T, win.t); pos = T * P; paint(true);
   } else {
-    const vNow = Math.max(v, vmax * 0.6);
-    const dist0 = vNow * 3.3 / 4;
+    // торможение по спеке дизайнера: cubic-bezier(.12,.7,.18,1) ~2.4 с, стартовая скорость совпадает с крейсерской,
+    // остановка ровно в рамке и микроотскок 4 px за 180 мс
+    // весь прокрут 3,5–4,5 с: если подбор шёл долго, торможение короче (не меньше 1,2 с)
+    const vNow = Math.max(v, vmax * 0.6), DEC = Math.max(1200, Math.min(2400, 4200 - (performance.now() - t0))), slope0 = 0.7 / 0.12;
+    const dist0 = (vNow * DEC / 1000) / slope0;
     T = Math.round((pos + dist0) / P);
     // соседи победителя — только из уже декодированной ленты и только за краем видимой части
     const [va, vb] = visRange();
@@ -646,20 +639,21 @@ async function spinRun(mine) {
     for (let i = -6; i <= 4; i++) { const vv = T + i; if (vv >= va && vv < vb) continue; if (i) { if (tape.length) items.set(vv, pickN()); } else items.set(vv, win.t); }
     if (T >= va && T < vb) items.set(T, win.t);
     cards.forEach((c) => { if (c.vi != null && Math.abs(c.vi - T) <= 6 && !(c.vi >= va && c.vi < vb)) c.vi = null; });
-    const p0 = pos, dist = T * P - p0, D = (4 * dist) / vNow * 1000;
-    const kind = P0.land;
-    const quart = (u) => 1 - Math.pow(1 - u, 4);
-    let curve = quart, total = D;
-    // триллер: жёсткое торможение без отскока (Финчер); комедия: механическая остановка строго по центру, без доводки
-    if (kind === 'hard') { total = D * 1.25; curve = (u) => 1 - Math.pow(1 - u, 5); } // та же стартовая скорость, длинный «хвост» короче
-    if (kind === 'mech') { total = D * 0.525; curve = (u) => 0.45 * u + 0.55 * (1 - Math.pow(1 - u, 3)); }
+    const p0 = pos, dist = T * P - p0;
+    const total = Math.max(1000, Math.min(3000, (dist * slope0) / vNow * 1000));
+    const curve = ease('cubic-bezier(.12,.7,.18,1)');
     await new Promise((done) => {
       const s = performance.now(); let pv = pos, pt = s;
       const step = (now) => {
         const u = Math.min(1, (now - s) / total);
-        pos = p0 + dist * curve(u); onReel((pos - pv) / Math.max(0.001, (now - pt) / 1000)); pv = pos; pt = now; draw(now);
-        if (u < 1) requestAnimationFrame(step); else { paint(); done(); }
+        pos = p0 + dist * curve(u); onReel((pos - pv) / Math.max(0.001, (now - pt) / 1000)); pv = pos; pt = now; paint();
+        if (u < 1) requestAnimationFrame(step); else { pos = T * P; paint(); done(); }
       };
+      requestAnimationFrame(step);
+    });
+    await new Promise((done) => {
+      const s = performance.now();
+      const step = (now) => { const u = Math.min(1, (now - s) / 180); pos = T * P + 4 * Math.sin(Math.PI * u); paint(); if (u < 1) requestAnimationFrame(step); else { pos = T * P; paint(); done(); } };
       requestAnimationFrame(step);
     });
   }
@@ -672,7 +666,6 @@ async function spinRun(mine) {
   await new Promise((r) => setTimeout(r, reduce.matches ? 0 : hold));
   showResult(win.t, win.s || win.g, win.g, center?.getBoundingClientRect());
   phase('result');
-  tapeReady = buildTape([...display, ...tape].filter((t) => fitsMode(t, prefs.mode)));
   finish(); setSpin('Ещё раз'); say(note);
   if (note) setTimeout(() => { if ($('#status').textContent === note) say(''); }, 6000);
 }
@@ -823,7 +816,7 @@ function render(t, full) {
         <button class="btn primary watch-main" type="button" data-act="lord" aria-label="Смотреть в плеере на сайте">${ico.play}${esc(watchLbl)}</button>
         <button class="btn" type="button" data-act="trailer"${tr === false ? ' disabled' : ''}>${tr === false ? 'Трейлера нет' : 'Трейлер'}</button>
         <button class="btn" type="button" data-act="where" aria-expanded="false" aria-controls="where">Где посмотреть ${ico.ext}</button>
-        <button class="btn" type="button" data-act="share">Поделиться</button>
+        <button class="btn shr" type="button" data-act="share" aria-label="Поделиться" title="Поделиться">${ico.share}<span>Поделиться</span></button>
         <span class="lacts">${V.iconBtns(t.id)}</span>
         <div class="where" id="where" hidden>${whereLinks(t, title)}</div>
       </div>

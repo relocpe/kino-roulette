@@ -9,7 +9,7 @@
   --ink: #F1EBE2; --ink-2: #C4BDB3; --ink-3: #9A948B; --line: rgba(241,235,226,.08); --track: #2a2826;
   --gut: clamp(16px, 3vw, 40px);
   --ease: cubic-bezier(.16, 1, .3, 1);
-  --reelh: clamp(300px, min(calc(100dvh - 210px), calc(24vw * 1.5 + 84px)), 780px);
+  --reelh: clamp(300px, min(calc(100dvh - 210px), calc(62dvh + 84px), calc(28vw * 1.5 + 84px)), 860px);
   --cw: calc((var(--reelh) - 84px) / 1.5);
   --pw: min(46vw, calc(100dvh / 1.42));
   --fxEnd: 70vh;
@@ -99,7 +99,7 @@ body.has-result .mark { text-shadow: 0 1px 14px rgb(0 0 0 / .55); }
   background: var(--accent); opacity: .85; transform-origin: 50% 50%;
   transition: opacity .5s var(--ease), transform .5s var(--ease);
 }
-.gate.mv::before { opacity: .22; transition-duration: .2s; }
+.gate.mv::before { opacity: 0; transition-duration: .15s; } /* на переезде рамка гаснет и снова «защёлкивается» на карточке */
 .gate.mv::after { opacity: .4; transform: scaleX(.35); transition-duration: .2s; }
 body.spinning .gate::before { opacity: .28; }
 body.spinning .gate::after { opacity: .7; transform: scaleX(.6); }
@@ -140,6 +140,14 @@ body.has-result .pf.sum { display: flex; flex: 0 0 52px; height: 52px; padding: 
 body.has-result .pf.sum span { display: none; }
 body.has-result .pf.sum svg { margin: 0; color: var(--ink); }
 
+/* десктоп-результат: правый край постера растушёван в фон, «Поделиться» и ♥ — квадратные иконки в одном ряду */
+@media (min-width: 761px) {
+  .poster { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 120px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 120px), transparent); }
+  .actions .btn.shr { flex: 0 0 52px; width: 52px; padding: 0; }
+  .actions .btn.shr span { display: none; }
+  .actions .btn.shr svg { width: 19px; height: 19px; }
+}
+@media (min-width: 1200px) { .actions { flex-wrap: nowrap; } }
 /* подсказка над пультом */
 .toast { position: fixed; z-index: 7; left: 0; right: 0; margin-inline: auto; bottom: calc(32px + 64px + 12px + env(safe-area-inset-bottom)); width: max-content; max-width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--surface-2); box-shadow: 0 16px 40px -12px rgb(0 0 0 / .6); animation: tin .22s var(--ease); }
 .toast[hidden] { display: none; }
@@ -160,13 +168,13 @@ body.has-result .toast { left: var(--pw); }
 .poster::after { content: ''; position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(rgb(12 11 10 / .75), rgb(12 11 10 / .35) 50%, transparent); pointer-events: none; }
 .poster.miss img { display: none; }
 .poster.miss::before { content: attr(data-t); position: absolute; inset: auto 28px 40px; font-size: 40px; line-height: 1; font-weight: 650; letter-spacing: -.03em; color: var(--ink-3); }
-.info { min-width: 0; align-self: center; max-width: 820px; padding: 96px clamp(32px, 5vw, 72px) 160px; }
+.info { min-width: 0; align-self: center; max-width: 820px; padding: 96px clamp(32px, 5vw, 72px) 184px; }
 .result h2 { margin: 0 0 0 -.04em; font-size: clamp(52px, min(6vw, 9.5dvh), 104px); line-height: .92; font-weight: 650; letter-spacing: -.05em; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
 .rmeta { margin-top: 14px; max-width: 52ch; font-size: 15px; line-height: 22px; color: var(--ink-2); text-wrap: pretty; }
 .result h2.l { font-size: clamp(44px, min(4.8vw, 8dvh), 80px); line-height: .96; }
 .result h2.xl { font-size: clamp(36px, 3.8vw, 60px); line-height: 1; letter-spacing: -.035em; }
 .orig { margin-top: 14px; font-size: 20px; line-height: 26px; color: var(--ink-3); overflow-wrap: anywhere; }
-.facts { display: flex; flex-wrap: wrap; gap: 18px 44px; margin-top: 28px; padding-top: 18px; border-top: 2px solid rgb(241 235 226 / .86); }
+.facts { display: flex; flex-wrap: wrap; gap: 18px 44px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .12); }
 .fact { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact small { font-size: 13px; line-height: 18px; color: var(--ink-3); }
 .fact b { font-size: 17px; line-height: 24px; font-weight: 600; }
