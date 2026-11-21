@@ -5,7 +5,7 @@ import { buildShelves, shelfById, MIN_SHELF } from './curated.js?v=1';
 import * as S from './store.js?v=14';
 import { ruCached, localize, ruTitles } from './ru.js?v=3';
 import { mountYearRange, YEAR_RANGE_MAX } from './year-range.js?v=2';
-import { mountBetaWorld } from './beta-world.js?v=3';
+import { mountBetaWorld } from './beta-world.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

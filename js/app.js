@@ -3,7 +3,7 @@ import { getPool, details, core, matchFull, matchLocal, poster, seedPosters, gen
 import { DURS, REGIONS, passesRegion } from './pick-filters.js?v=1';
 import { setGenre as fxGenre, phase, wow, plan, onReel, setMotion, glInfo, genreNow, ease, onRoute } from './fx.js?v=3';
 import { findTrailer, ytSearch } from './trailer.js?v=12';
-import * as V from './views.js?v=57';
+import * as V from './views.js?v=58';
 import { isLordSite, preferEmbeds, prepareEmbedUrl } from './player-bridge.js?v=13';
 import { canSyncEmbed, kpEmbed } from './room-player.js?v=6';
 import { ruTitles, ruCached, kpCached } from './ru.js?v=3';

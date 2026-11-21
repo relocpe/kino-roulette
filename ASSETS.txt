@@ -21,3 +21,7 @@
 Шрифты (Google Fonts, SIL Open Font License 1.1)
   PT Mono, Roboto Condensed, Rye, Playfair Display SC, Forum, Caveat, VT323
   (VT323 — вместо VCR OSD Mono, у которого нет ясной открытой лицензии)
+
+Бета «Касса»:
+- fonts/oswald-600-*.woff2 — Oswald 600, SIL Open Font License (Google Fonts).
+- img/props/metal.webp, inknoise.webp, torn.webp — сгенерированы процедурно (шум), свои, без чужих прав.
