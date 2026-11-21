@@ -12,6 +12,7 @@ import { watchedIds, getLists } from './store.js?v=14';
 import { watchButtonText, progressNote, touchProgress, clearProgress, markProgress, formatClock, getProgress } from './watch-progress.js?v=2';
 import { mountYearRange } from './year-range.js?v=2';
 import { isBeta, betaFromQuery, playGenreGesture } from './beta.js?v=2';
+import { props } from './props.js?v=1';
 import { apiConfig } from './api-config.js?v=2';
 
 const $ = (s) => document.querySelector(s);
@@ -312,7 +313,7 @@ function say(msg, btn) {
   const b = $('#toastBtn'); b.hidden = !btn; if (btn) { b.textContent = btn[0]; b.onclick = () => { btn[1](); say(''); }; }
   t.hidden = !msg;
 }
-// шейдерные жанровые эффекты (360cea1) отключены — пользователь их отклонил
+// шейдерные жанровые эффекты (360cea1) отключены — вместо них предметы на экране результата (props.js)
 const setGenre = () => fxGenre([]);
 // эффект — по первому выбранному жанру (его уточнение главное, жанр фоном)
 // играет один жанр — старший по приоритету среди выбранных; на остановке — среди жанров выпавшего тайтла
@@ -795,7 +796,7 @@ function render(t, full) {
   const txt = ruPlot || lead || imdbPlot, isEn = !ruPlot && !lead && !!imdbPlot;
   const desc = txt ? `<p class="desc${isEn ? ' en' : ''}" id="desc"${isEn ? ' lang="en"' : ''}>${esc(txt)}</p><button class="moreDesc" type="button" data-act="more" hidden>Ещё</button>` : '';
   const keepPoster = result.querySelector('.poster img')?.dataset.id === t.id;
-  const posterHTML = `<div class="pcol"><div class="poster${t.i ? '' : ' miss'}" id="rposter" data-t="${esc(title)}">${t.i ? `<img src="${poster(t.i, 600)}" data-id="${t.id}" alt="Постер: ${esc(title)}" onerror="this.parentNode.classList.add('miss')">` : ''}</div>${genresRu ? `<p class="rgenres">${esc(genresRu)}</p>` : ''}</div>`;
+  const posterHTML = `<div class="pcol"><div class="poster${t.i ? '' : ' miss'}" id="rposter" data-t="${esc(title)}"><div class="pf0">${t.i ? `<img src="${poster(t.i, 600)}" data-id="${t.id}" alt="Постер: ${esc(title)}" onerror="this.closest('.poster').classList.add('miss')">` : ''}</div></div>${genresRu ? `<p class="rgenres">${esc(genresRu)}</p>` : ''}</div>`;
   const fact = (k, v, cls = '') => `<div class="fact${cls}"><small>${k}</small><b>${v}</b></div>`;
   const facts = [
     t.r ? fact(t.src === 'al' ? 'AniList' : 'IMDb', `${STAR}${t.r.toFixed(1)}`, ' score') : '',
@@ -833,6 +834,7 @@ function render(t, full) {
     result.insertAdjacentHTML('beforeend', infoHTML);
   } else result.innerHTML = posterHTML + infoHTML;
   V.remember(t); V.syncButtons(result);
+  props(result, t, { sel: selG(), sub: prefs.sub, full });
   if (full) loadSimilar(t);
   // точная ссылка на Кинопоиск (Wikidata P2603) и русское название, если их ещё нет в кэше
   const nmIds = [...(t.dirIds || []).slice(0, 2), ...(t.starIds || []).slice(0, 3)];

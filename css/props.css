@@ -1,0 +1,125 @@
+/* Жанровые предметы на экране результата. Фактуры: img/props (CC0/PD, см. ASSETS.txt). Свет один — сверху слева. */
+@font-face { font-family: 'PT Mono'; src: url(../fonts/pt-mono-cyrillic.woff2) format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'PT Mono'; src: url(../fonts/pt-mono-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2116, U+2605; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 700; src: url(../fonts/roboto-condensed-cyrillic.woff2) format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 700; src: url(../fonts/roboto-condensed-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Rye'; src: url(../fonts/rye-latin.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Playfair Display SC'; font-weight: 900; src: url(../fonts/playfair-display-sc-cyrillic.woff2) format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Playfair Display SC'; font-weight: 900; src: url(../fonts/playfair-display-sc-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Forum'; src: url(../fonts/forum-cyrillic.woff2) format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Forum'; src: url(../fonts/forum-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Caveat'; font-weight: 500; src: url(../fonts/caveat-cyrillic.woff2) format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Caveat'; font-weight: 500; src: url(../fonts/caveat-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'VT323'; src: url(../fonts/vt323-latin.woff2) format('woff2'); font-display: swap; }
+
+:root {
+  --sh: 0 1px 1px rgb(0 0 0 / .5), 6px 14px 24px rgb(0 0 0 / .45);
+  --shf: drop-shadow(0 1px 1px rgb(0 0 0 / .5)) drop-shadow(6px 14px 12px rgb(0 0 0 / .45));
+}
+.pf0 { position: absolute; inset: 0; }
+.pf0 > img:first-child, .pf0 > img:not(.pp-in) { width: 100%; height: 100%; }
+.pp { position: absolute; inset: 0; pointer-events: none; }
+.pp-under { z-index: 0; }
+.pp-over { z-index: 2; }
+.pp-in { position: absolute; pointer-events: none; }
+
+/* общая «карточка в кадре»: постер превращается в предмет (фото, объявление, полароид) */
+.poster.g-crime, .poster.g-western, .poster.g-romance { background: #14110e; }
+.g-crime .pf0, .g-western .pf0, .g-romance .pf0 {
+  inset: auto; left: 50%; top: 50%; z-index: 1; height: min(74%, calc(var(--pw) * .62 * 1.5)); aspect-ratio: 2 / 3;
+  transform: translate(-50%, -50%); box-shadow: var(--sh);
+}
+.g-crime .pf0 > img:not(.pp-in), .g-western .pf0 > img:not(.pp-in), .g-romance .pf0 > img:not(.pp-in) { transform: none; -webkit-mask-image: none; mask-image: none; object-position: 50% 25%; }
+.poster.g-crime::before, .poster.g-western::before, .poster.g-romance::before, .poster.g-crime::after, .poster.g-western::after, .poster.g-romance::after { display: none; }
+
+/* --- тру-крайм --- */
+.g-crime .pf0 { padding: 10px; background: #F4F1EA url(../img/props/paper.webp?v=1) center / 256px; background-blend-mode: multiply; transform: translate(-50%, -52%) rotate(-2deg); }
+.pp-folder { position: absolute; left: 22%; top: 16%; width: 74%; height: 78%; border-radius: 3px 6px 4px 4px; background: #B8925A url(../img/props/kraft.webp?v=1) center / 320px; background-blend-mode: luminosity; box-shadow: var(--sh); transform: rotate(3deg); }
+.pp-tab { position: absolute; right: 8%; top: -22px; width: 32%; height: 26px; border-radius: 6px 6px 0 0; background: inherit; background-blend-mode: luminosity; box-shadow: 0 -1px 1px rgb(0 0 0 / .25); }
+.pp-label { position: absolute; right: 7%; bottom: 3.2%; padding: 6px 10px; background: #F4F1EA url(../img/props/paper.webp?v=1) center / 200px; background-blend-mode: multiply; box-shadow: 0 1px 1px rgb(0 0 0 / .5), 3px 6px 10px rgb(0 0 0 / .35); transform: rotate(-1.5deg); }
+.pp-label span { display: block; padding: 2px 8px; font: 700 15px/1.2 'PT Mono', ui-monospace, monospace; letter-spacing: .04em; color: #24201b; white-space: nowrap;
+  outline: 2px solid rgb(158 27 30 / .78); outline-offset: 2px; -webkit-mask: url(../img/props/crease.webp?v=1) center / 160px luminance; mask: url(../img/props/crease.webp?v=1) center / 160px luminance; }
+.poster img.pp-clip { right: 18%; top: -58px; width: 30px; height: auto; z-index: 3; filter: var(--shf); }
+.pp-ptape { position: absolute; left: -60px; top: var(--y); width: 560px; height: 34px; transform-origin: 0 50%; transform: rotate(var(--a)); overflow: hidden; display: flex; align-items: center;
+  background: url(../img/props/crease.webp?v=1) 0 0 / 220px, #F2C200; background-blend-mode: multiply; box-shadow: var(--sh); }
+.pp-ptape span { white-space: nowrap; padding-left: 70px; font: 700 15px/1 'Roboto Condensed', 'Arial Narrow', sans-serif; letter-spacing: .08em; color: #111; }
+.pp-ptape.a { --y: 34%; --a: -52deg; }
+.pp-ptape.b { --y: 18%; --a: -38deg; height: 30px; }
+.pp-strings { position: absolute; inset: 0; z-index: 4; opacity: .9; pointer-events: none; overflow: hidden; }
+.pp-strings svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.pp-strings path { fill: none; stroke: #9E1B1E; stroke-width: 1.5; stroke-linecap: round; filter: drop-shadow(2px 4px 2px rgb(0 0 0 / .45)); }
+.pp-pin { position: absolute; left: 0; top: 0; width: 18px; height: 18px; filter: var(--shf); }
+
+/* --- хоррор: VHS --- */
+.pp-vhs .osd { position: absolute; font: 400 30px/1 'VT323', ui-monospace, monospace; letter-spacing: .04em; color: #fff; text-shadow: 2px 2px 0 #000; }
+.pp-vhs .tl { left: 28px; top: 88px; }
+.pp-vhs .bl { left: 28px; bottom: 26px; }
+.pp-vhs .br { right: 34px; bottom: 26px; }
+.pp-track { position: absolute; left: -5%; right: -5%; bottom: 0; height: 6%; background: rgb(255 255 255 / .22); filter: blur(8px); opacity: 0; }
+.pp-rent { position: absolute; right: 34px; top: 92px; padding: 8px 12px; background: #F1ECDF url(../img/props/paper.webp?v=1) center / 180px; background-blend-mode: multiply; border-radius: 3px; box-shadow: var(--sh); transform: rotate(6deg); }
+.pp-rent span { font: 700 13px/1.25 'PT Mono', ui-monospace, monospace; color: #1d1a16; letter-spacing: .03em; white-space: nowrap; }
+
+/* --- вестерн --- */
+.g-western .pf0 { padding: 15% 9% 17%; height: min(80%, calc(var(--pw) * .66 * 1.5)); aspect-ratio: 3 / 4.2; background: url(../img/props/oldpaper.webp?v=1) center / 100% 100% no-repeat; box-shadow: none; filter: var(--shf); transform-origin: 50% 3%; transform: translate(-50%, -50%) rotate(-1.5deg); }
+.g-western .pf0 > img:not(.pp-in) { filter: sepia(.25) contrast(1.04); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .4); }
+.pp-wanted { left: 0; right: 0; top: 2.5%; text-align: center; font: 400 clamp(26px, 4.4vw, 64px)/1 'Rye', serif; color: #2b1b0e; letter-spacing: .02em; }
+.pp-reward { left: 0; right: 0; bottom: 5%; text-align: center; font: 900 clamp(14px, 1.7vw, 26px)/1.1 'Playfair Display SC', serif; color: #2b1b0e; }
+.poster img.pp-nail { left: 50%; top: 2px; width: 26px; height: auto; transform: translate(-50%, -30%); filter: var(--shf); }
+
+/* --- нуар / триллер --- */
+.pp-blinds { position: absolute; left: 0; top: 0; width: 100%; height: 100dvh; z-index: 2; pointer-events: none; background: url(../img/props/blinds.webp?v=1) center / cover; mix-blend-mode: multiply; opacity: .35; animation: pp-drift 6s ease-in-out infinite alternate; }
+@keyframes pp-drift { to { transform: translate(8px, 3px); } }
+.result[data-pp="noir"] .info { position: relative; z-index: 3; }
+.result[data-pp="noir"] .info h2 { font-family: 'Forum', 'Golos', serif; font-weight: 400; letter-spacing: 0; }
+.desc.tw { font-family: 'PT Mono', ui-monospace, monospace; font-size: 15px; line-height: 25px; }
+.caret { display: inline-block; width: .6em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; background: var(--ink-2); animation: pp-blink 1s steps(1) infinite; }
+@keyframes pp-blink { 50% { opacity: 0; } }
+
+/* --- остальные жанры --- */
+.pp-stamp { position: absolute; left: 8%; bottom: 9%; padding: 6px 14px; font: 700 clamp(22px, 2.6vw, 40px)/1 'Roboto Condensed', 'Arial Narrow', sans-serif; letter-spacing: .12em; color: #9E1B1E; border: 4px double #9E1B1E; border-radius: 4px; transform: rotate(-9deg); mix-blend-mode: multiply; background: rgb(244 241 234 / .08);
+  -webkit-mask: url(../img/props/crease.webp?v=1) center / 220px luminance; mask: url(../img/props/crease.webp?v=1) center / 220px luminance; }
+.result[data-pp="war"] .desc { font-family: 'PT Mono', ui-monospace, monospace; font-size: 15px; line-height: 25px; }
+.pp-perf { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; background: url(../img/props/perf.webp?v=1) 0 0 / 44px 40px repeat-y; box-shadow: var(--sh); }
+.pp-mtape { position: absolute; left: 7%; top: 86px; padding: 14px 26px; background: url(../img/props/masking.webp?v=1) center / 100% 100% no-repeat; filter: var(--shf); transform: rotate(-5deg); }
+.pp-mtape span { font: 500 28px/1 'Caveat', cursive; color: #1f1c18; white-space: nowrap; }
+.g-romance .pf0 { padding: 10px 10px 52px; background: #F4F1EA url(../img/props/paper.webp?v=1) center / 256px; background-blend-mode: multiply; transform: translate(-50%, -50%) rotate(2.5deg); }
+.pp-cap { left: 12px; right: 12px; bottom: 10px; font: 500 26px/1.1 'Caveat', cursive; color: #2a2622; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster img.pp-ticket { position: absolute; right: 9%; bottom: 7%; width: min(40%, 260px); height: auto; filter: var(--shf); transform: rotate(7deg); }
+.poster img.pp-clapper { position: absolute; left: 6%; bottom: 6%; width: min(34%, 230px); height: auto; filter: var(--shf); transform: rotate(-7deg); }
+
+@media (min-width: 761px) {
+  .pp-vhs .br, .pp-rent { right: 150px; }
+  .pp-vhs .bl, .pp-vhs .br { bottom: 92px; }
+  .result[data-pp="crime"] .info { position: relative; z-index: 5; }
+  .poster img.pp-ticket { right: 22%; bottom: calc(7% + 64px); }
+  .poster img.pp-clapper { bottom: calc(6% + 64px); }
+  .pp-stamp { bottom: calc(9% + 64px); }
+}
+@media (max-width: 760px) {
+  /* постер на мобиле начинается под шапкой (52 px): предмет-кадр опускаем на половину шапки */
+  .g-crime .pf0, .g-romance .pf0 { height: calc(86% - 52px); top: calc(50% + 26px); }
+  .g-western .pf0 { height: calc(94% - 52px); top: calc(50% + 26px); }
+  .pp-folder { top: calc(16% + 26px); height: calc(78% - 20px); }
+  .g-crime .pf0 { padding: 6px; }
+  .g-romance .pf0 { padding: 6px 6px 30px; }
+  .pp-cap { font-size: 17px; left: 8px; bottom: 6px; }
+  .poster img.pp-clip { top: -40px; width: 22px; }
+  .pp-label span { font-size: 10px; padding: 1px 4px; }
+  .pp-label { padding: 3px 5px; bottom: 2%; }
+  .pp-tab { top: -14px; height: 16px; }
+  .pp-ptape { height: 24px; width: 380px; left: -40px; }
+  .pp-ptape span { font-size: 11px; }
+  .pp-ptape.a { --y: 78%; --a: -58deg; }
+  .pp-ptape.b { --y: 56%; --a: -50deg; height: 22px; }
+  .pp-vhs .osd { font-size: 22px; }
+  .pp-vhs .tl { left: 16px; top: 62px; }
+  .pp-vhs .bl { left: 16px; bottom: 18px; }
+  .pp-vhs .br { right: 16px; bottom: 18px; }
+  .pp-rent { right: 14px; top: 62px; padding: 5px 8px; }
+  .pp-rent span { font-size: 10px; }
+  .pp-mtape { top: 60px; padding: 9px 16px; }
+  .pp-mtape span { font-size: 20px; }
+  .pp-perf { width: 30px; background-size: 30px 27px; }
+  .poster img.pp-nail { width: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .pp-blinds, .caret { animation: none; } }

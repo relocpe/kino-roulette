@@ -1,0 +1,23 @@
+Кинорулетка — источники фактур и шрифтов для жанровых предметов (img/props, fonts)
+Все файлы — CC0 / общественное достояние / OFL, свободны для использования.
+
+Фактуры (ambientCG, CC0 — https://ambientcg.com, https://docs.ambientcg.com/license/)
+  paper.webp, crease.webp  — Paper003 (мятая белая бумага)
+  kraft.webp               — Paper004 (крафт)
+  oldpaper.webp            — Paper005 (+ состаривание, рваный край-маска сгенерированы)
+  masking.webp             — Paper005 (полоска малярного скотча, рваные концы — маска)
+
+Предметы (Wikimedia Commons)
+  clip.webp     — File:Bueroklammern.jpg (Public domain), вырезана медная скрепка
+  pin.webp      — File:Red pushpin on stack of dimensional cards.jpg (CC0), головка булавки
+  nail.webp     — File:Nail Head MET cdi55-61-167.jpg (CC0, The Metropolitan Museum of Art Open Access)
+  clapper.webp  — File:A Traditional Wooden Slate Clapperboard.jpg (Public domain)
+  ticket.webp   — File:Vstupenka do kina, Unie filmových distributorů 40 Kč.jpg (Public domain)
+
+Сгенерированы один раз (без чужих материалов)
+  blinds.webp — тень жалюзи (наклонные ламели с перспективой, размытие 6 px)
+  perf.webp   — перфорация плёнки 70 мм
+
+Шрифты (Google Fonts, SIL Open Font License 1.1)
+  PT Mono, Roboto Condensed, Rye, Playfair Display SC, Forum, Caveat, VT323
+  (VT323 — вместо VCR OSD Mono, у которого нет ясной открытой лицензии)
