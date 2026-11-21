@@ -111,14 +111,13 @@ function strings(result, pf, cards) {
 
 // ---------- хоррор: экранная индикация VHS ----------
 function horror(result, pst, pf) {
-  const now = new Date(), ret = new Date(now.getTime() + 2 * 864e5);
+  const now = new Date();
   const date = `${MON[now.getMonth()]}.${now.getDate()} ${now.getFullYear()}`;
   const dd = (n) => String(n).padStart(2, '0');
-  pst.insertAdjacentHTML('beforeend', `<div class="pp pp-over pp-vhs" aria-hidden="true"><b class="osd tl">PLAY ▶</b><b class="osd bl">${date}</b><b class="osd br">SP <span>0:00:13</span></b><i class="pp-track"></i><div class="pp-rent"><span>ПРОКАТ · ВЕРНУТЬ ДО ${dd(ret.getDate())}.${dd(ret.getMonth() + 1)}</span></div></div>`);
+  pst.insertAdjacentHTML('beforeend', `<div class="pp pp-over pp-vhs" aria-hidden="true"><b class="osd tl">PLAY ▶</b><b class="osd bl">${date}</b><b class="osd br">SP <span>0:00:13</span></b><i class="pp-track"></i></div>`);
   const tc = pst.querySelector('.osd.br span'); let s = 13;
   tick = setInterval(() => { if (!tc.isConnected) { clearInterval(tick); return; } s++; tc.textContent = `${Math.floor(s / 3600)}:${dd(Math.floor(s / 60) % 60)}:${dd(s % 60)}`; }, 1000);
   play(pst.querySelector('.pp-track'), [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-1800%)', opacity: 1 }], { duration: 380, delay: 120, easing: 'linear', fill: 'both' });
-  play(pst.querySelector('.pp-rent'), springKF((x) => `rotate(${6 + 10 * x}deg) scale(${1 + 0.2 * x})`, 520), { duration: 520, delay: 420 });
 }
 
 // ---------- вестерн: объявление WANTED на гвозде ----------

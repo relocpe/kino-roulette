@@ -12,7 +12,7 @@ import { watchedIds, getLists } from './store.js?v=14';
 import { watchButtonText, progressNote, touchProgress, clearProgress, markProgress, formatClock, getProgress } from './watch-progress.js?v=2';
 import { mountYearRange } from './year-range.js?v=2';
 import { isBeta, betaFromQuery, playGenreGesture } from './beta.js?v=2';
-import { props } from './props.js?v=1';
+import { props } from './props.js?v=2';
 import { apiConfig } from './api-config.js?v=2';
 
 const $ = (s) => document.querySelector(s);
@@ -469,12 +469,12 @@ async function buildTape(list, n = TAPE_N, regrow = false) {
   const take = async (rows, ms) => {
     await Promise.all(rows.map((t) => warm(reelSrc(t), ms).then((ok) => { if (ok && gen === tapeGen) got.push(t); })));
   };
-  const early = grow ? setTimeout(() => { if (got.length >= 4) show(); }, 700) : 0;
+  const early = grow ? setInterval(() => { if (got.length >= 3 && got.length > shown) show(); }, 600) : 0; // на медленной сети лента появляется по мере загрузки
   await take(pool.slice(0, 16), 8000);
-  clearTimeout(early);
+  clearInterval(early);
   if (grow && got.length >= 4) show();
   else if (!grow && got.length >= Math.min(6, pool.length)) commit(got);
-  else if (!tape.length) commit(pool);
+  else if (!tape.length && got.length) show(); // только уже загруженные постеры: пустых карточек в ленте нет
   const rest = pool.slice(16);
   if (!rest.length) return;
   const pump = async () => {
@@ -632,14 +632,14 @@ async function spinRun(mine) {
     // весь прокрут 3,5–4,5 с: если подбор шёл долго, торможение короче (не меньше 1,2 с)
     const vNow = Math.max(v, vmax * 0.6), DEC = Math.max(1200, Math.min(2400, 4200 - (performance.now() - t0))), slope0 = 0.7 / 0.12;
     const dist0 = (vNow * DEC / 1000) / slope0;
-    T = Math.round((pos + dist0) / P);
-    // соседи победителя — только из уже декодированной ленты и только за краем видимой части
-    const [va, vb] = visRange();
+    // победитель и соседи ставятся только в кадры, которых сейчас не видно (правее края барабана):
+    // иначе на глазах подменяется постер, а уже нарисованная карточка с номером T остаётся со старой картинкой
+    const vis = Math.ceil((pos - CX + reel.clientWidth) / P) + 1;
+    T = Math.max(Math.round((pos + dist0) / P), vis + 1);
     const shuf = tape.filter((x) => x.id !== win.t.id).sort(() => Math.random() - 0.5); let sn = 0;
     const pickN = () => (shuf.length ? shuf[sn++ % shuf.length] : win.t);
-    for (let i = -6; i <= 4; i++) { const vv = T + i; if (vv >= va && vv < vb) continue; if (i) { if (tape.length) items.set(vv, pickN()); } else items.set(vv, win.t); }
-    if (T >= va && T < vb) items.set(T, win.t);
-    cards.forEach((c) => { if (c.vi != null && Math.abs(c.vi - T) <= 6 && !(c.vi >= va && c.vi < vb)) c.vi = null; });
+    for (let i = -6; i <= 4; i++) { const vv = T + i; if (vv < vis) continue; if (i) { if (tape.length) items.set(vv, pickN()); } else items.set(vv, win.t); }
+    cards.forEach((c) => { if (c.vi != null && c.vi >= vis && c.vi <= T + 4) c.vi = null; });
     const p0 = pos, dist = T * P - p0;
     const total = Math.max(1000, Math.min(3000, (dist * slope0) / vNow * 1000));
     const curve = ease('cubic-bezier(.12,.7,.18,1)');

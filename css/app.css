@@ -148,6 +148,8 @@ body.has-result .pf.sum svg { margin: 0; color: var(--ink); }
   .actions .btn.shr svg { width: 19px; height: 19px; }
 }
 @media (min-width: 1200px) { .actions { flex-wrap: nowrap; } }
+/* десктоп-результат: пульт под постером (по центру левой колонки), а не поверх кнопок и «Похожего» */
+@media (min-width: 761px) { body.has-result .pult { left: calc(var(--pw) / 2); right: auto; margin: 0; max-width: calc(var(--pw) - 32px); transform: translateX(-50%); } }
 /* подсказка над пультом */
 .toast { position: fixed; z-index: 7; left: 0; right: 0; margin-inline: auto; bottom: calc(32px + 64px + 12px + env(safe-area-inset-bottom)); width: max-content; max-width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--surface-2); box-shadow: 0 16px 40px -12px rgb(0 0 0 / .6); animation: tin .22s var(--ease); }
 .toast[hidden] { display: none; }

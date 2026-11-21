@@ -56,8 +56,6 @@
 .pp-vhs .bl { left: 28px; bottom: 26px; }
 .pp-vhs .br { right: 34px; bottom: 26px; }
 .pp-track { position: absolute; left: -5%; right: -5%; bottom: 0; height: 6%; background: rgb(255 255 255 / .22); filter: blur(8px); opacity: 0; }
-.pp-rent { position: absolute; right: 34px; top: 92px; padding: 8px 12px; background: #F1ECDF url(../img/props/paper.webp?v=1) center / 180px; background-blend-mode: multiply; border-radius: 3px; box-shadow: var(--sh); transform: rotate(6deg); }
-.pp-rent span { font: 700 13px/1.25 'PT Mono', ui-monospace, monospace; color: #1d1a16; letter-spacing: .03em; white-space: nowrap; }
 
 /* --- вестерн --- */
 .g-western .pf0 { padding: 15% 9% 17%; height: min(80%, calc(var(--pw) * .66 * 1.5)); aspect-ratio: 3 / 4.2; background: url(../img/props/oldpaper.webp?v=1) center / 100% 100% no-repeat; box-shadow: none; filter: var(--shf); transform-origin: 50% 3%; transform: translate(-50%, -50%) rotate(-1.5deg); }
@@ -88,12 +86,16 @@
 .poster img.pp-clapper { position: absolute; left: 6%; bottom: 6%; width: min(34%, 230px); height: auto; filter: var(--shf); transform: rotate(-7deg); }
 
 @media (min-width: 761px) {
-  .pp-vhs .br, .pp-rent { right: 150px; }
-  .pp-vhs .bl, .pp-vhs .br { bottom: 92px; }
+  .pp-vhs .br { right: 150px; }
+  .pp-vhs .bl, .pp-vhs .br { bottom: 160px; }
   .result[data-pp="crime"] .info { position: relative; z-index: 5; }
-  .poster img.pp-ticket { right: 22%; bottom: calc(7% + 64px); }
-  .poster img.pp-clapper { bottom: calc(6% + 64px); }
-  .pp-stamp { bottom: calc(9% + 64px); }
+  /* низ колонки постера занят пультом: предметы снизу — выше него */
+  .poster img.pp-ticket { right: 10%; bottom: calc(7% + 150px); }
+  .poster img.pp-clapper { bottom: calc(6% + 150px); }
+  .pp-stamp { bottom: calc(9% + 150px); }
+  .pp-folder { height: 66%; top: 12%; }
+  .g-crime .pf0, .g-romance .pf0 { top: 44%; height: min(68%, calc(var(--pw) * .62 * 1.5)); }
+  .g-western .pf0 { top: 44%; height: min(74%, calc(var(--pw) * .66 * 1.5)); }
 }
 @media (max-width: 760px) {
   /* постер на мобиле начинается под шапкой (52 px): предмет-кадр опускаем на половину шапки */
@@ -115,9 +117,7 @@
   .pp-vhs .tl { left: 16px; top: 62px; }
   .pp-vhs .bl { left: 16px; bottom: 18px; }
   .pp-vhs .br { right: 16px; bottom: 18px; }
-  .pp-rent { right: 14px; top: 62px; padding: 5px 8px; }
-  .pp-rent span { font-size: 10px; }
-  .pp-mtape { top: 60px; padding: 9px 16px; }
+      .pp-mtape { top: 60px; padding: 9px 16px; }
   .pp-mtape span { font-size: 20px; }
   .pp-perf { width: 30px; background-size: 30px 27px; }
   .poster img.pp-nail { width: 18px; }
