@@ -133,16 +133,6 @@ body.has-result .pult { left: var(--pw); max-width: calc(100vw - var(--pw) - 48p
 body.has-result .reel { position: absolute; width: 100%; visibility: hidden; pointer-events: none; }
 body.has-result .result { position: relative; top: 0; }
 body.has-result .main { display: block; padding-bottom: 0; }
-.recents { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); bottom: calc(108px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; max-width: min(640px, calc(100vw - 24px)); padding: 6px 8px 6px 12px; border-radius: 16px; background: rgb(21 19 17 / .9); border: 1px solid var(--line); }
-.recents[hidden] { display: none; }
-.recents-l { margin: 0; flex: none; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-.recents-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.recents-row::-webkit-scrollbar { display: none; }
-.rmini { flex: 0 0 auto; width: 46px; padding: 0; border: 0; background: none; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
-.rmini img { width: 46px; height: 68px; object-fit: cover; border-radius: 6px; background: #1a1713; display: block; }
-.rmini span { display: none; }
-.rmini:hover img, .rmini:focus-visible img { outline: 2px solid var(--amber); outline-offset: 2px; }
-body.has-result .recents { left: calc(var(--pw) + 24px); right: 24px; transform: none; max-width: none; }
 #regLbl, #durLbl { margin-top: 16px; }
 /* результат: пульт сжимается до кнопки фильтров и «Ещё раз», чтобы не закрывать «Похожее» */
 body.has-result .pult .pf:not(.sum), body.has-result .pult .sep { display: none; }
@@ -386,8 +376,6 @@ body.authed .panel .sec[data-sec="beta"] { display: none !important; }
   .rgenres { padding: 14px 20px 4px; font-size: 13px; line-height: 19px; }
   .poster { position: relative; width: 100%; height: calc(100dvh - 486px - env(safe-area-inset-bottom)); }
   body[data-route="roulette"].has-result .poster { height: calc(100dvh - 558px - env(safe-area-inset-bottom)); }
-  body[data-route="title"].has-result:has(#recents:not([hidden])) .poster { height: calc(100dvh - 574px - env(safe-area-inset-bottom)); }
-  body[data-route="roulette"].has-result:has(#recents:not([hidden])) .poster { height: calc(100dvh - 650px - env(safe-area-inset-bottom)); }
   .poster img { object-position: 50% 22%; }
   .poster::before { z-index: 1; }
   /* низ постера уходит в чистый фон, без грязного перехода к тексту */
@@ -408,9 +396,6 @@ body.authed .panel .sec[data-sec="beta"] { display: none !important; }
   .actions { margin-top: 20px; gap: 8px; flex-wrap: wrap; }
   .actions .btn.watch-main { flex: 1 1 100%; order: -1; height: 52px; font-size: 16px; }
   .actions .btn:not(.watch-main):not(.sq) { flex: 1 1 calc(50% - 4px); min-height: 48px; height: auto; padding: 12px 14px; font-size: 15px; }
-  .recents { left: 12px; right: 12px; transform: none; max-width: none; bottom: calc(56px + 8px + 118px + 12px + env(safe-area-inset-bottom)); }
-  body[data-route="roulette"].has-result .recents { left: 12px; right: 12px; transform: none; max-width: none; bottom: calc(56px + 8px + 64px + 12px + env(safe-area-inset-bottom)); }
-  body[data-route="title"].has-result .recents { left: 12px; right: 12px; transform: none; max-width: none; bottom: calc(56px + 8px + env(safe-area-inset-bottom)); }
   .where { bottom: auto; top: calc(100% + 8px); left: 0; right: 0; min-width: 0; }
   /* шторка снизу: все разделы */
   .panel { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-height: 86dvh; border-radius: 20px 20px 0 0; display: none; flex-direction: column; }

@@ -914,9 +914,6 @@ function whereLinks(t, title) {
   return L.map(([n, u, k]) => `<a href="${u}"${k ? ` data-${k}` : ''} target="_blank" rel="noopener">${n}${ico.ext}</a>`).join('');
 }
 result.addEventListener('click', (e) => {
-  const mini = e.target.closest('.rmini');
-  if (mini && spinning) return;
-  if (mini) { const h = hist.find((x) => x.id === mini.dataset.id); if (h) { landFx(h); result.innerHTML = ''; result.hidden = true; showResult(h, h.chip, h.gc, mini.getBoundingClientRect()); } return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   if (act === 'trailer') openTrailer(curT, b);
@@ -1323,32 +1320,7 @@ function remember(t, chip, g) {
   save(LS.hist, hist); drawHistory();
 }
 function patchHistory(d) { const h = hist.find((x) => x.id === d.id); if (h && d.ru) { h.ru = d.ru; save(LS.hist, hist); drawHistory(); } }
-function drawHistory() {
-  const box = $('#recents'), row = $('#recentsRow');
-  if (!box || !row) { dispatchEvent(new CustomEvent('kr:hist')); return; }
-  const onHome = document.body.dataset.route === 'roulette' || document.body.dataset.route === 'title' || !document.body.dataset.route;
-  const list = hist.slice(0, 8);
-  box.hidden = !onHome || !list.length;
-  row.innerHTML = list.map((h) => {
-    const title = h.ru || ruCached(h.id) || h.t || 'Фильм';
-    const img = h.i ? `<img src="${poster(h.i, 200)}" alt="">` : '';
-    return `<button type="button" class="rmini" data-id="${esc(h.id)}">${img}<span>${esc(title)}</span></button>`;
-  }).join('');
-  dispatchEvent(new CustomEvent('kr:hist'));
-}
-$('#recents')?.addEventListener('click', (e) => {
-  const mini = e.target.closest('.rmini');
-  if (!mini || spinning) return;
-  const h = hist.find((x) => x.id === mini.dataset.id);
-  if (!h) return;
-  landFx(h);
-  result.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-  result.innerHTML = '';
-  result.hidden = true;
-  showResult(h, h.chip, h.gc, mini.getBoundingClientRect());
-});
-addEventListener('kr:route', () => drawHistory());
-drawHistory();
+function drawHistory() { dispatchEvent(new CustomEvent('kr:hist')); }
 
 // ---------- разделы ----------
 function resetResult() {
